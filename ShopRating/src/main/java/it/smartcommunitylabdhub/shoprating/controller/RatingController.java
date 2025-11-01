@@ -1,22 +1,26 @@
 package it.smartcommunitylabdhub.shoprating.controller;
 
-import com.example.shoprating.entity.Rating;
-import com.example.shoprating.service.RatingService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.*;
-import org.springframework.http.*;
+import it.smartcommunitylabdhub.shoprating.entity.Rating;
+import it.smartcommunitylabdhub.shoprating.service.RatingService;
+import it.smartcommunitylabdhub.shoprating.web.dto.RatingResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ratings")
+@RequiredArgsConstructor
 public class RatingController {
 
-    @Autowired
-    private RatingService ratingService;
+    private final RatingService ratingService;
 
-    // DTO per il body
     public record RatingRequest(int voto, String commento) {}
 
     @PostMapping("/{productId}/{userId}")
@@ -30,12 +34,10 @@ public class RatingController {
     }
 
     @GetMapping("/{productId}")
-    public ResponseEntity<Page<Rating>> getRatings(
+    public ResponseEntity<Page<RatingResponse>> getRatings(
             @PathVariable Long productId,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
         return ResponseEntity.ok(ratingService.getRatingsForProduct(productId, pageable));
     }
 
