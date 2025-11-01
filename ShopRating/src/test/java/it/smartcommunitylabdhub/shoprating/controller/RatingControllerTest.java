@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,9 +40,10 @@ class RatingControllerTest {
 
     @Test
     void shouldReturnPagedRatingsForProduct() throws Exception {
+        Instant firstCreatedAt = Instant.parse("2024-03-01T10:15:30Z");
         List<RatingResponse> content = List.of(
-                new RatingResponse(1L, 5, "Great"),
-                new RatingResponse(2L, 4, "Good")
+                new RatingResponse(1L, 5, "Great", firstCreatedAt),
+                new RatingResponse(2L, 4, "Good", firstCreatedAt.minusSeconds(60))
         );
         Page<RatingResponse> page = new PageImpl<>(content, PageRequest.of(0, 10), content.size());
 
@@ -53,14 +55,15 @@ class RatingControllerTest {
                 .andExpect(jsonPath("$.content", hasSize(2)))
                 .andExpect(jsonPath("$.content[0].voto").value(5))
                 .andExpect(jsonPath("$.content[0].commento").value("Great"))
-                .andExpect(jsonPath("$.content[0].userId").value(1L));
+                .andExpect(jsonPath("$.content[0].userId").value(1L))
+                .andExpect(jsonPath("$.content[0].createdAt").value(firstCreatedAt.toString()));
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
         verify(ratingService).getRatingsForProduct(eq(10L), pageableCaptor.capture());
         Pageable pageable = pageableCaptor.getValue();
         assertThat(pageable.getPageNumber()).isEqualTo(0);
         assertThat(pageable.getPageSize()).isEqualTo(10);
-        Sort.Order order = pageable.getSort().getOrderFor("id");
+        Sort.Order order = pageable.getSort().getOrderFor("createdAt");
         assertThat(order).isNotNull();
         assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
     }
@@ -80,7 +83,8 @@ class RatingControllerTest {
 
     @Test
     void shouldApplyPaginationParameters() throws Exception {
-        List<RatingResponse> content = List.of(new RatingResponse(3L, 3, "Ok"));
+        Instant createdAt = Instant.parse("2024-03-02T12:00:00Z");
+        List<RatingResponse> content = List.of(new RatingResponse(3L, 3, "Ok", createdAt));
         Page<RatingResponse> page = new PageImpl<>(content, PageRequest.of(1, 5, Sort.by("userId").ascending()), 6);
         given(ratingService.getRatingsForProduct(eq(5L), any(Pageable.class))).willReturn(page);
 

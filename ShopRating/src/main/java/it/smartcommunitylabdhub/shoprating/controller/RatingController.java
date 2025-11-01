@@ -36,7 +36,7 @@ public class RatingController {
     @GetMapping("/{productId}")
     public ResponseEntity<Page<RatingResponse>> getRatings(
             @PathVariable Long productId,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
 
         return ResponseEntity.ok(ratingService.getRatingsForProduct(productId, pageable));
     }

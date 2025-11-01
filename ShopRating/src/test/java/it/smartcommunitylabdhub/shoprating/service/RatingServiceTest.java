@@ -14,6 +14,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -60,6 +61,8 @@ class RatingServiceTest {
         rating.setUserId(5L);
         rating.setVoto(4);
         rating.setCommento("Nice");
+        Instant createdAt = Instant.parse("2024-03-04T09:30:00Z");
+        rating.setCreatedAt(createdAt);
 
         Page<Rating> ratingPage = new PageImpl<>(List.of(rating), PageRequest.of(0, 10), 1);
         when(ratingRepository.findByProductId(eq(50L), any(Pageable.class))).thenReturn(ratingPage);
@@ -71,6 +74,7 @@ class RatingServiceTest {
         assertThat(response.userId()).isEqualTo(5L);
         assertThat(response.voto()).isEqualTo(4);
         assertThat(response.commento()).isEqualTo("Nice");
+        assertThat(response.createdAt()).isEqualTo(createdAt);
     }
 
     @Test

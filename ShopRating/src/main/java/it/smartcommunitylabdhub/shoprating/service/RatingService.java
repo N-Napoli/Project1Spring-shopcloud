@@ -48,7 +48,8 @@ public class RatingService {
         return new RatingResponse(
                 rating.getUserId(),
                 rating.getVoto(),
-                rating.getCommento()
+                rating.getCommento(),
+                rating.getCreatedAt()
         );
     }
 }
